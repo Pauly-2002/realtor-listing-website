@@ -38,7 +38,10 @@ export default function Dashboard() {
   }, [])
 
   useEffect(() => {
-    if (!profile || !token) return
+    if (!profile || !token) {
+      setStatsLoading(false)
+      return
+    }
 
     // Cancel any in-flight request from a previous render
     if (abortRef.current) abortRef.current.abort()
@@ -138,6 +141,14 @@ export default function Dashboard() {
         <div className="flex flex-col items-center justify-center py-10 gap-2">
           <LoadingSpinner />
           <p className="text-gray-400 text-xs">Loading stats…</p>
+        </div>
+      ) : !profile ? (
+        <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-2xl px-5 py-4 mb-8">
+          <AlertCircle size={18} className="flex-shrink-0" />
+          <div className="text-sm">
+            <p className="font-bold">Cannot reach the server</p>
+            <p className="text-red-500 text-xs mt-0.5">Make sure the backend is running and <code>VITE_API_URL</code> points to it.</p>
+          </div>
         </div>
       ) : statsError ? (
         <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 rounded-2xl px-5 py-4 mb-8">

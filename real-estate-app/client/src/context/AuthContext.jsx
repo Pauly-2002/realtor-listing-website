@@ -15,11 +15,13 @@ export function AuthProvider({ children }) {
   const fetchProfile = async (accessToken) => {
     try {
       const { data } = await axios.get(`${API_URL}/api/auth/profile`, {
-        headers: { Authorization: `Bearer ${accessToken}` }
+        headers: { Authorization: `Bearer ${accessToken}` },
+        timeout: 15000,
       })
       setProfile(data)
       setToken(accessToken)
-    } catch {
+    } catch (err) {
+      console.error('fetchProfile failed:', err.message)
       setProfile(null)
       setToken(null)
     }
