@@ -21,6 +21,7 @@ import Contacts from './pages/admin/Contacts'
 
 import Sidebar from './components/admin/Sidebar'
 import LoadingSpinner from './components/ui/LoadingSpinner'
+import LeadCapturePopup from './components/public/LeadCapturePopup'
 
 function ProtectedRoute({ children, adminOnly = false }) {
   const { user, profile, loading } = useAuth()
@@ -43,8 +44,11 @@ function AdminLayout({ children }) {
 
 export default function App() {
   const location = useLocation()
+  const isAdminRoute = location.pathname.startsWith('/admin')
   return (
-    <AnimatePresence mode="wait">
+    <>
+      {!isAdminRoute && <LeadCapturePopup />}
+      <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         {/* Public */}
         <Route path="/" element={<Home />} />
@@ -83,5 +87,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>
+    </>
   )
 }

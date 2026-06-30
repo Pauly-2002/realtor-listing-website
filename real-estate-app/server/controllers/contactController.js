@@ -1,10 +1,18 @@
 const { supabaseAdmin } = require('../config/supabase')
 const { sanitizeText, isValidEmail, isValidUUID } = require('../utils/sanitize')
 
-const submitContact = async (req, res) => {
-  const { full_name, email, phone, subject, message, listing_id } = req.body
+const VALID_SOURCES = ['contact', 'lead']
 
-  if (!full_name || !email || !message) {
+const submitContact = async (req, res) => {
+  const { full_name, email, phone, subject, message, listing_id, source } = req.body
+
+  const resolvedSource = VALID_SOURCES.includes(source) ? source : 'contact'
+  const isLead = resolvedSource === 'lead'
+
+  if (!full_name || !email) {
+    return res.status(400).json({ error: 'Name and email are required' })
+  }
+  if (!isLead && !message) {
     return res.status(400).json({ error: 'Name, email, and message are required' })
   }
   if (!isValidEmail(email)) {
@@ -19,8 +27,9 @@ const submitContact = async (req, res) => {
     email: sanitizeText(email, 254),
     phone: sanitizeText(phone || '', 30) || null,
     subject: sanitizeText(subject || '', 200) || null,
-    message: sanitizeText(message, 5000),
-    listing_id: listing_id || null
+    message: sanitizeText(message || (isLead ? 'Lead captured via website popup' : ''), 5000),
+    listing_id: listing_id || null,
+    source: resolvedSource
   }
 
   try {
@@ -40,7 +49,7 @@ const submitContact = async (req, res) => {
 
 const getContacts = async (req, res) => {
   try {
-    const { is_read } = req.query
+    const { is_read, source } = req.query
     const page  = Math.max(1, parseInt(req.query.page) || 1)
     const limit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 20))
 
@@ -49,6 +58,7 @@ const getContacts = async (req, res) => {
       .select('*, listing:listings(id, title)', { count: 'exact' })
 
     if (is_read !== undefined) query = query.eq('is_read', is_read === 'true')
+    if (source && VALID_SOURCES.includes(source)) query = query.eq('source', source)
 
     query = query.order('created_at', { ascending: false })
     const offset = (page - 1) * limit
@@ -61,6 +71,51 @@ const getContacts = async (req, res) => {
   } catch (err) {
     console.error('getContacts error:', err.message)
     res.status(500).json({ error: 'Failed to fetch contacts' })
+  }
+}
+
+const exportContacts = async (req, res) => {
+  try {
+    const { source } = req.query
+
+    let query = supabaseAdmin
+      .from('contact_submissions')
+      .select('id, full_name, email, phone, subject, message, source, is_read, created_at')
+      .order('created_at', { ascending: false })
+
+    if (source && VALID_SOURCES.includes(source)) query = query.eq('source', source)
+
+    const { data, error } = await query
+    if (error) throw error
+
+    const headers = ['ID', 'Full Name', 'Email', 'Phone', 'Subject', 'Message', 'Source', 'Read', 'Date']
+    const escape = (v) => {
+      if (v == null) return ''
+      const str = String(v).replace(/"/g, '""')
+      return str.includes(',') || str.includes('"') || str.includes('\n') ? `"${str}"` : str
+    }
+
+    const rows = data.map(c => [
+      c.id,
+      c.full_name,
+      c.email,
+      c.phone || '',
+      c.subject || '',
+      c.message,
+      c.source,
+      c.is_read ? 'Yes' : 'No',
+      new Date(c.created_at).toLocaleString('en-US')
+    ].map(escape).join(','))
+
+    const csv = [headers.join(','), ...rows].join('\r\n')
+    const filename = source ? `${source}-leads.csv` : 'contacts.csv'
+
+    res.setHeader('Content-Type', 'text/csv')
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)
+    res.send(csv)
+  } catch (err) {
+    console.error('exportContacts error:', err.message)
+    res.status(500).json({ error: 'Failed to export contacts' })
   }
 }
 
@@ -100,4 +155,4 @@ const deleteContact = async (req, res) => {
   }
 }
 
-module.exports = { submitContact, getContacts, markAsRead, deleteContact }
+module.exports = { submitContact, getContacts, exportContacts, markAsRead, deleteContact }

@@ -55,9 +55,14 @@ create table if not exists public.contact_submissions (
   subject    text,
   message    text not null,
   listing_id uuid references public.listings(id) on delete set null,
+  source     text default 'contact' check (source in ('contact', 'lead')),
   is_read    boolean default false,
   created_at timestamptz default now() not null
 );
+
+-- Migration (run if table already exists):
+-- alter table public.contact_submissions
+--   add column if not exists source text default 'contact' check (source in ('contact', 'lead'));
 
 -- ============================================================
 -- UPDATED_AT TRIGGER
