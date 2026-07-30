@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Home, List, CheckCircle, Users, MessageSquare,
-  Plus, ChevronRight, TrendingUp, RefreshCw, AlertCircle
+  Plus, ChevronRight, TrendingUp, RefreshCw, AlertCircle, Newspaper
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import Badge from '../../components/ui/Badge'
@@ -108,6 +108,7 @@ export default function Dashboard() {
     ...(profile?.role === 'admin' ? [
       { label: 'Team Members', value: stats.agents, icon: <Users size={22} />, color: 'bg-purple-50 text-purple-600', href: '/admin/team' },
       { label: 'Unread Messages', value: stats.unreadContacts, icon: <MessageSquare size={22} />, color: 'bg-yellow-50 text-yellow-600', href: '/admin/contacts' },
+      { label: 'Blog Posts', value: 'Manage', icon: <Newspaper size={22} />, color: 'bg-orange-50 text-orange-600', href: '/admin/blog' },
     ] : []),
   ]
 

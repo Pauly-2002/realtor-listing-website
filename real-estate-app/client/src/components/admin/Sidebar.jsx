@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, List, Plus, Users, MessageSquare,
-  User, LogOut, ChevronLeft, ChevronRight, Menu, X
+  User, LogOut, ChevronLeft, ChevronRight, Menu, X, Newspaper
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
@@ -26,7 +26,8 @@ export default function Sidebar() {
     { to: '/admin/listings/new', icon: <Plus size={18} />, label: 'Add Listing' },
     ...(profile?.role === 'admin' ? [
       { to: '/admin/team', icon: <Users size={18} />, label: 'Team' },
-      { to: '/admin/contacts', icon: <MessageSquare size={18} />, label: 'Contacts' }
+      { to: '/admin/contacts', icon: <MessageSquare size={18} />, label: 'Contacts' },
+      { to: '/admin/blog', icon: <Newspaper size={18} />, label: 'Blog' }
     ] : []),
     { to: '/admin/profile', icon: <User size={18} />, label: 'Profile' }
   ]

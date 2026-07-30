@@ -8,6 +8,7 @@ const authRoutes = require('./routes/auth')
 const listingsRoutes = require('./routes/listings')
 const teamRoutes = require('./routes/team')
 const contactRoutes = require('./routes/contact')
+const blogsRoutes = require('./routes/blogs')
 
 const app = express()
 const PORT = process.env.PORT || 5001
@@ -62,6 +63,7 @@ app.use('/api/auth', authRoutes)
 app.use('/api/listings', listingsRoutes)
 app.use('/api/team', teamRoutes)
 app.use('/api/contact', contactRoutes)
+app.use('/api/blogs', blogsRoutes)
 
 app.get('/api/health', (req, res) => res.json({ status: 'OK' }))
 

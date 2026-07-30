@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { MapPin, Star, ArrowRight, CheckCircle, Home as HomeIcon, Shield, DollarSign, Headphones, ChevronRight, Send } from 'lucide-react'
+import { MapPin, Star, ArrowRight, CheckCircle, Home as HomeIcon, Shield, DollarSign, Headphones, ChevronRight, Send, Newspaper } from 'lucide-react'
 import Navbar from '../../components/public/Navbar'
 import Footer from '../../components/public/Footer'
 import SearchBar from '../../components/public/SearchBar'
@@ -40,6 +40,7 @@ export default function Home() {
   const { listings: forSale, loading: saleLoading, fetchListings: fetchSale } = useListings()
   const { listings: forRent, loading: rentLoading, fetchListings: fetchRent } = useListings()
   const [team, setTeam] = useState([])
+  const [featuredPosts, setFeaturedPosts] = useState([])
   const [contactForm, setContactForm] = useState({ full_name: '', email: '', phone: '', message: '' })
   const [contactLoading, setContactLoading] = useState(false)
 
@@ -48,6 +49,10 @@ export default function Home() {
     fetchSale({ listing_type: 'sale', limit: 6, status: 'available' })
     fetchRent({ listing_type: 'rent', limit: 6, status: 'available' })
     axios.get(`${API_URL}/api/team`).then(({ data }) => setTeam(data.slice(0, 6))).catch(() => {})
+    axios.get(`${API_URL}/api/blogs`).then(({ data }) => {
+      const posts = Array.isArray(data) ? data : []
+      setFeaturedPosts(posts.filter((post) => post.featured).slice(0, 3))
+    }).catch(() => setFeaturedPosts([]))
   }, [])
 
   const handleContact = async (e) => {
@@ -191,6 +196,42 @@ export default function Home() {
                 <div key={l.id} className="w-64 sm:w-72 flex-shrink-0">
                   <ListingCard listing={l} />
                 </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Blog Preview */}
+      <section className="py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-end justify-between mb-10">
+            <div>
+              <h2 className="section-title">Latest Insights</h2>
+              <div className="w-16 h-1 bg-primary rounded-full mt-2" />
+            </div>
+            <Link to="/blog" className="text-primary font-semibold text-sm flex items-center gap-1 hover:gap-2 transition-all">
+              View All Posts <ArrowRight size={15} />
+            </Link>
+          </div>
+          {featuredPosts.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-gray-300 p-8 text-center text-gray-500">
+              Blog posts will appear here once published.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {featuredPosts.map((post) => (
+                <Link key={post.id} to={`/blog/${post.slug}`}>
+                  <motion.article whileHover={{ y: -4 }} className="rounded-2xl border border-gray-200 bg-gray-50 p-6 h-full shadow-sm hover:shadow-md transition-all">
+                    <div className="flex items-center gap-2 text-sm text-primary font-semibold">
+                      <Newspaper size={15} />
+                      <span>EstateHub Blog</span>
+                    </div>
+                    <h3 className="mt-4 text-xl font-extrabold text-navy">{post.title}</h3>
+                    <p className="mt-3 text-sm leading-7 text-gray-600">{post.excerpt}</p>
+                    <div className="mt-6 text-sm font-semibold text-primary">Read article →</div>
+                  </motion.article>
+                </Link>
               ))}
             </div>
           )}

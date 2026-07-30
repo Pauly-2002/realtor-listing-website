@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, ChevronDown, User, LayoutDashboard, ListPlus, List, Users, LogOut, Home, Plus } from 'lucide-react'
+import { Menu, X, ChevronDown, User, LayoutDashboard, ListPlus, List, Users, LogOut, Home, Plus, Newspaper } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import toast from 'react-hot-toast'
 
@@ -45,6 +45,7 @@ export default function Navbar() {
     { to: '/', label: 'Home' },
     { to: '/listings', label: 'Listings' },
     { to: '/about', label: 'About' },
+    { to: '/blog', label: 'Blog' },
     { to: '/team', label: 'Team' },
     { to: '/contact', label: 'Contact' }
   ]

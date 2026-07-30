@@ -8,6 +8,8 @@ import ListingDetail from './pages/public/ListingDetail'
 import About from './pages/public/About'
 import Team from './pages/public/Team'
 import Contact from './pages/public/Contact'
+import BlogList from './pages/public/BlogList'
+import BlogDetail from './pages/public/BlogDetail'
 import NotFound from './pages/public/NotFound'
 
 import Login from './pages/admin/Login'
@@ -18,6 +20,7 @@ import EditListing from './pages/admin/EditListing'
 import ManageTeam from './pages/admin/ManageTeam'
 import Profile from './pages/admin/Profile'
 import Contacts from './pages/admin/Contacts'
+import BlogManager from './pages/admin/BlogManager'
 
 import Sidebar from './components/admin/Sidebar'
 import LoadingSpinner from './components/ui/LoadingSpinner'
@@ -57,6 +60,8 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/team" element={<Team />} />
         <Route path="/contact" element={<Contact />} />
+        <Route path="/blog" element={<BlogList />} />
+        <Route path="/blog/:slug" element={<BlogDetail />} />
 
         {/* Admin Auth */}
         <Route path="/admin/login" element={<Login />} />
@@ -79,6 +84,9 @@ export default function App() {
         } />
         <Route path="/admin/contacts" element={
           <ProtectedRoute adminOnly><AdminLayout><Contacts /></AdminLayout></ProtectedRoute>
+        } />
+        <Route path="/admin/blog" element={
+          <ProtectedRoute adminOnly><AdminLayout><BlogManager /></AdminLayout></ProtectedRoute>
         } />
         <Route path="/admin/profile" element={
           <ProtectedRoute><AdminLayout><Profile /></AdminLayout></ProtectedRoute>

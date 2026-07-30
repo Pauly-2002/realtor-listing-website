@@ -1,0 +1,22 @@
+[
+  {
+    "id": "blog-1",
+    "title": "Top 5 Neighborhoods to Watch in 2026",
+    "slug": "top-5-neighborhoods-to-watch-in-2026",
+    "excerpt": "Discover the fast-growing neighborhoods seeing the biggest demand this year.",
+    "content": "Buying or renting in a promising neighborhood can make a huge difference in both lifestyle and investment potential. In this guide, we explore five areas that are attracting buyers, renters, and investors for their amenities, transit access, and future growth.",
+    "author": "EstateHub Team",
+    "created_at": "2026-07-01T10:00:00.000Z",
+    "featured": true
+  },
+  {
+    "id": "blog-2",
+    "title": "How to Prepare Your Home for a Faster Sale",
+    "slug": "how-to-prepare-your-home-for-a-faster-sale",
+    "excerpt": "Simple staging and maintenance tips that help homes stand out in a competitive market.",
+    "content": "A well-presented home often sells faster and at a better price. From curb appeal to decluttering and light repairs, small improvements can create a big impact.",
+    "author": "EstateHub Team",
+    "created_at": "2026-06-20T10:00:00.000Z",
+    "featured": false
+  }
+]
