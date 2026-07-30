@@ -6,6 +6,20 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001'
 
 const AuthContext = createContext({})
 
+const getAuthErrorMessage = (error) => {
+  const message = error?.message || ''
+
+  if (!message) return 'Unable to sign in right now.'
+  if (message.includes('Failed to fetch') || message.includes('NetworkError') || message.includes('fetch')) {
+    return 'Unable to reach the authentication service. Check your internet connection or Supabase project settings.'
+  }
+  if (message.includes('Invalid login credentials') || message.includes('invalid login')) {
+    return 'Email or password is incorrect.'
+  }
+
+  return message
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
@@ -62,8 +76,12 @@ export function AuthProvider({ children }) {
   }, [])
 
   const signIn = async (email, password) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) throw error
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) throw new Error(getAuthErrorMessage(error))
+    } catch (error) {
+      throw new Error(getAuthErrorMessage(error))
+    }
   }
 
   const signOut = async () => {

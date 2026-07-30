@@ -26,7 +26,8 @@ export default function Login() {
       toast.success('Welcome back!')
       navigate('/admin/dashboard')
     } catch (err) {
-      toast.error(err.message || 'Invalid credentials. Please try again.')
+      console.error('Login failed:', err)
+      toast.error(err.message || 'Unable to sign in right now. Please try again.')
     } finally {
       setLoading(false)
     }
